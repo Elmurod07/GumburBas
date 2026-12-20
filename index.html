@@ -1,267 +1,342 @@
-<!DOCTYPE html>
+
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
-    <title>Pro Musiqa Montaj</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GumburBass Pro</title>
     <style>
-        body { font-family: sans-serif; background: #121212; color: #fff; margin: 0; padding: 20px; }
-        .container { max-width: 800px; margin: 0 auto; background: #1e1e1e; padding: 20px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
-        h1 { text-align: center; }
-        .track-section { margin-bottom: 25px; padding: 15px; background: #2a2a2a; border-radius: 6px; }
-        .track-header { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; }
-        .cover-art { width: 60px; height: 60px; background: #333; display: flex; align-items: center; justify-content: center; position: relative; border-radius: 4px; overflow: hidden; }
-        .cover-art img { width: 100%; height: 100%; object-fit: cover; }
-        .cover-art input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-        input[type="text"], input[type="file"] { background: #333; color: white; border: 1px solid #444; padding: 8px; border-radius: 4px; }
-        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
-        .slider-group { display: flex; flex-direction: column; }
-        .slider-group label { margin-bottom: 5px; font-size: 0.9em; }
-        .player-actions { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
-        button { background: #6200ea; color: white; border: none; padding: 12px 24px; border-radius: 4px; cursor: pointer; font-size: 16px; }
-        button:hover { background: #5100bb; }
-        button:disabled { background: #555; }
-        .export-section { text-align: center; border-top: 1px solid #333; padding-top: 20px; }
+        :root {
+            --bg-color: #0f0f12;
+            --surface-color: #1a1a20;
+            --accent-color: #ff3300;
+            --text-main: #ffffff;
+            --text-dim: #a0a0a7;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: sans-serif; background: var(--bg-color); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+        header { background: var(--surface-color); padding: 15px; text-align: center; font-weight: bold; border-bottom: 2px solid var(--accent-color); }
+        .banner-container { width: 100%; height: 120px; overflow: hidden; position: relative; }
+        #bannerImage { width: 100%; height: 100%; object-fit: cover; }
+        nav { display: flex; justify-content: space-around; background: var(--surface-color); padding: 10px 0; }
+        nav button { background: none; border: none; color: var(--text-dim); padding: 10px; cursor: pointer; }
+        nav .active { color: var(--accent-color); border-bottom: 2px solid var(--accent-color); }
+        .tab-content { display: none; padding: 20px; flex: 1; }
+        .tab-content.active { display: block; }
+        .search-box { width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 5px; border: 1px solid #333; background: var(--surface-color); color: white; }
+        .track-list { max-height: 300px; overflow-y: auto; }
+        .track-item { padding: 10px; border-bottom: 1px solid #282830; cursor: pointer; display: flex; justify-content: space-between; }
+        .track-item:hover { background: #23232b; }
+        .controls { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+        .slider-group { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        button.btn-action { padding: 12px; background: var(--accent-color); border: none; color: white; cursor: pointer; border-radius: 5px; }
+        .footer-player { position: sticky; bottom: 0; background: var(--surface-color); padding: 15px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #333; }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h1>Pro Musiqa Montaj</h1>
+<header>GUMBURBASS PRO</header>
 
-    <!-- 1-Trek -->
-    <div class="track-section">
-        <div class="track-header">
-            <div class="cover-art">
-                <span id="coverText1">+Rasm</span>
-                <input type="file" id="coverUpload1" accept="image/*">
-            </div>
-            <input type="text" id="trackName1" value="1-Trek">
-        </div>
-        <div class="controls">
-            <div class="slider-group">
-                <label>Ovoz balandligi</label>
-                <input type="range" id="vol1" min="0" max="1" step="0.01" value="0.8">
-            </div>
-            <div class="slider-group">
-                <label>Boshlanish vaqti (soniya)</label>
-                <input type="range" id="start1" min="0" max="100" step="1" value="0">
-            </div>
-        </div>
-        <input type="file" id="fileInput1" accept="audio/*">
+<div class="banner-container">
+    <img id="bannerImage" src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?q=80&w=1000&auto=format&fit=crop" alt="Banner">
+</div>
+
+<nav>
+    <button class="active" onclick="showTab('player')">Pleyer</button>
+    <button onclick="showTab('editor')">Muharrir</button>
+    <button onclick="showTab('settings')">Sozlamalar</button>
+    <button onclick="showTab('converter')">Konvertor</button>
+</nav>
+
+<!-- Tab 1: Pleyer -->
+<div id="player" class="tab-content active">
+    <input type="text" id="searchInput" class="search-box" placeholder="Qo‘shiqlarni qidirish..." oninput="filterTracks()">
+    <div id="trackList" class="track-list"></div>
+</div>
+
+<!-- Tab 2: Muharrir -->
+<div id="editor" class="tab-content">
+    <h3>Bass va Mikshir Sozlamalari</h3>
+    <div class="controls">
+        <label>Sub-Bass (Hz): <span id="subVal">0dB</span></label>
+        <input type="range" id="subBass" min="-12" max="12" value="0" oninput="updateBass()">
+
+        <label>Punch-Bass (Hz): <span id="punchVal">0dB</span></label>
+        <input type="range" id="punchBass" min="-12" max="12" value="0" oninput="updateBass()">
+
+        <label>2-Trek Balandligi (%): <span id="vol2Val">100%</span></label>
+        <input type="range" id="track2Vol" min="0" max="500" value="100" oninput="updateMixVolumes()">
+
+        <input type="file" id="track2Input" accept="audio/*">
+        
+        <button class="btn-action" onclick="exportMixedAudio()">Eksport qilish (MP3/WAV)</button>
     </div>
+</div>
 
-    <!-- 2-Trek -->
-    <div class="track-section">
-        <div class="track-header">
-            <div class="cover-art">
-                <span id="coverText2">+Rasm</span>
-                <input type="file" id="coverUpload2" accept="image/*">
-            </div>
-            <input type="text" id="trackName2" value="2-Trek">
-        </div>
-        <div class="controls">
-            <div class="slider-group">
-                <label>Ovoz balandligi</label>
-                <input type="range" id="vol2" min="0" max="1" step="0.01" value="0.8">
-            </div>
-            <div class="slider-group">
-                <label>Boshlanish vaqti (soniya)</label>
-                <input type="range" id="start2" min="0" max="100" step="1" value="0">
-            </div>
-        </div>
-        <input type="file" id="fileInput2" accept="audio/*">
+<!-- Tab 3: Sozlamalar -->
+<div id="settings" class="tab-content">
+    <h3>Banner Sozlamalari</h3>
+    <input type="text" id="bannerUrlInput" class="search-box" placeholder="Rasm URL manzilini kiriting">
+    <button class="btn-action" onclick="updateBanner()">Banniyni Yangilash</button>
+</div>
+
+<!-- Tab 4: Konvertor (YANGI) -->
+<div id="converter" class="tab-content">
+    <h3>Audio Konvertor</h3>
+    <div class="controls">
+        <input type="file" id="convertInput" accept="audio/*">
+        <label>Maqsadli Format:</label>
+        <select id="targetFormat" style="padding: 10px; background: var(--surface-color); color: white;">
+            <option value="mp3">MP3</option>
+            <option value="wav">WAV</option>
+        </select>
+        <button class="btn-action" onclick="convertAndDownload()">Konvertatsiya qilish</button>
     </div>
+</div>
 
-    <!-- Effektlar va pleer -->
-    <div class="track-section">
-        <div class="controls">
-            <div class="slider-group">
-                <label>Sub-bass (Low Shelf 80Hz)</label>
-                <input type="range" id="subBass" min="0" max="1" step="0.1" value="0">
-            </div>
-            <div class="slider-group">
-                <label>Punch-bass (Peak 150Hz)</label>
-                <input type="range" id="punchBass" min="0" max="1" step="0.1" value="0">
-            </div>
-        </div>
-
-        <div class="player-actions">
-            <button onclick="playAll()">Ishga tushirish</button>
-            <button onclick="pauseAll()" style="background: #ef5350;">To'xtatib turish</button>
-            <button onclick="stopAll()" style="background: #d32f2f;">To'xtatish</button>
-        </div>
-
-        <div class="export-section">
-            <button id="exportBtn" onclick="exportAudio()">MP3 formatda yuklab olish</button>
-        </div>
-    </div>
+<div class="footer-player">
+    <span id="currentTrackName">Trek tanlanmagan</span>
+    <button class="btn-action" id="playBtn" onclick="togglePlay()">Ijro</button>
 </div>
 
 <script>
     let audioCtx;
-    let source1, source2;
-    let gain1, gain2;
-    let subBassFilter, punchBassFilter;
-    let destination;
-    let mediaRecorder;
-    let recordedChunks = [];
+    let track1Source;
+    let track2Source;
+    let subBassFilter;
+    let punchBassFilter;
+    let gainNode1, gainNode2, merger;
+    let tracks = [];
+    let activeTrackBuffer = null;
+    let track2Buffer = null;
     let isPlaying = false;
-
-    // Muqovalar yuklash
-    function setupCover(uploadId, textId) {
-        document.getElementById(uploadId).addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (file) {
-                const url = URL.createObjectURL(file);
-                const textElem = document.getElementById(textId);
-                textElem.innerHTML = `<img src="${url}">`;
-            }
-        });
-    }
-    setupCover('coverUpload1', 'coverText1');
-    setupCover('coverUpload2', 'coverText2');
+    let audioElement = new Audio();
 
     function initAudio() {
         if (!audioCtx) {
             audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            destination = audioCtx.createMediaStreamDestination();
-
-            gain1 = audioCtx.createGain();
-            gain2 = audioCtx.createGain();
-
-            // Sub-bass filtri
             subBassFilter = audioCtx.createBiquadFilter();
-            subBassFilter.type = 'lowshelf';
-            subBassFilter.frequency.value = 80;
-
-            // Punch-bass filtri
             punchBassFilter = audioCtx.createBiquadFilter();
-            punchBassFilter.type = 'peaking';
-            punchBassFilter.frequency.value = 150;
-            punchBassFilter.Q.value = 1.5;
 
-            // Zanjirni ulash
-            gain1.connect(subBassFilter);
-            gain2.connect(subBassFilter);
+            subBassFilter.type = 'lowshelf';
+            subBassFilter.frequency.value = 60;
+            subBassFilter.gain.value = 0;
+
+            punchBassFilter.type = ' peaking';
+            punchBassFilter.frequency.value = 100;
+            punchBassFilter.gain.value = 0;
+            punchBassFilter.Q.value = 1.0;
+
             subBassFilter.connect(punchBassFilter);
-            
             punchBassFilter.connect(audioCtx.destination);
-            punchBassFilter.connect(destination);
-
-            // Ovoz sozlamalari
-            document.getElementById('vol1').addEventListener('input', (e) => gain1.gain.value = e.target.value);
-            document.getElementById('vol2').addEventListener('input', (e) => gain2.gain.value = e.target.value);
-            document.getElementById('subBass').addEventListener('input', (e) => subBassFilter.gain.value = e.target.value * 20);
-            document.getElementById('punchBass').addEventListener('input', (e) => punchBassFilter.gain.value = e.target.value * 15);
         }
     }
 
-    function setupSource(fileInputId, gainNode, startInputId) {
-        const fileInput = document.getElementById(fileInputId);
-        if (!fileInput.files.length) return null;
-        const file = fileInput.files[0];
-        const url = URL.createObjectURL(file);
-        const audio = new Audio(url);
-        audio.crossOrigin = "anonymous";
-        audio.currentTime = parseFloat(document.getElementById(startInputId).value) || 0;
-        const source = audioCtx.createMediaElementSource(audio);
-        source.connect(gainNode);
-        return audio;
+    // Tab navigatsiyasi
+    function showTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
     }
 
-    function playAll() {
+    // Fayllarni skanerlash 
+    window.addEventListener('DOMContentLoaded', () => {
+        setupFileAccess();
+        setupTrack2Loader();
+    });
+
+    async function setupFileAccess() {
+        try {
+            const dirHandle = await window.showDirectoryPicker();
+            for await (const entry of dirHandle.values()) {
+                if (entry.kind === 'file' && (entry.name.endsWith('.mp3') || entry.name.endsWith('.wav'))) {
+                    const file = await entry.getFile();
+                    tracks.push(file);
+                }
+            }
+            renderTracks();
+        } catch (e) {
+            console.log("Ruxsat berilmadi yoki fayl yo‘q");
+        }
+    }
+
+    function renderTracks() {
+        const list = document.getElementById('trackList');
+        list.innerHTML = '';
+        tracks.forEach(file => {
+            const div = document.createElement('div');
+            div.className = 'track-item';
+            div.textContent = file.name;
+            div.onclick = () => loadTrackAndPlay(file);
+            list.appendChild(div);
+        });
+    }
+
+    function filterTracks() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const items = document.querySelectorAll('.track-item');
+        items.forEach(item => {
+            item.style.display = item.textContent.toLowerCase().includes(query) ? 'flex' : 'none';
+        });
+    }
+
+    async function loadTrackAndPlay(file) {
         initAudio();
-        if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-        }
-
-        stopAll(); // Oldingilarini tozalash
-
-        gain1.gain.value = document.getElementById('vol1').value;
-        gain2.gain.value = document.getElementById('vol2').value;
-        subBassFilter.gain.value = document.getElementById('subBass').value * 20;
-        punchBassFilter.gain.value = document.getElementById('punchBass').value * 15;
-
-        source1 = setupSource('fileInput1', gain1, 'start1');
-        source2 = setupSource('fileInput2', gain2, 'start2');
-
-        if (source1) source1.play();
-        if (source2) source2.play();
-        isPlaying = true;
-    }
-
-    function pauseAll() {
-        if (!isPlaying) return;
-        if (source1) source1.pause();
-        if (source2) source2.pause();
-        isPlaying = false;
-    }
-
-    function stopAll() {
-        if (source1) {
-            source1.pause();
-            source1.currentTime = 0;
-        }
-        if (source2) {
-            source2.pause();
-            source2.currentTime = 0;
-        }
-        isPlaying = false;
-    }
-
-    function exportAudio() {
-        initAudio();
-        if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-        }
+        document.getElementById('currentTrackName').textContent = file.name;
         
-        stopAll();
-        playAll(); // Eksport uchun treklarni qaytadan ishga tushiramiz
+        const arrayBuffer = await file.arrayBuffer();
+        activeTrackBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+        
+        playActiveBuffer();
+    }
 
-        recordedChunks = [];
-        const exportBtn = document.getElementById('exportBtn');
-        exportBtn.disabled = true;
-        exportBtn.innerText = 'Yozib olinmoqda...';
+    function playActiveBuffer() {
+        if (!activeTrackBuffer) return;
+        if (track1Source) track1Source.stop();
+        
+        track1Source = audioCtx.createBufferSource();
+        track1Source.buffer = activeTrackBuffer;
+        
+        gainNode1 = audioCtx.createGain();
+        track1Source.connect(gainNode1);
+        gainNode1.connect(subBassFilter);
+        
+        track1Source.start();
+        isPlaying = true;
+        document.getElementById('playBtn').textContent = 'To‘xtatish';
+    }
 
-        // MP3 ni qo'llab-quvvatlashini tekshirish
-        const mimeType = MediaRecorder.isTypeSupported('audio/mpeg') ? 'audio/mpeg' : 'audio/mp3';
-        mediaRecorder = new MediaRecorder(destination.stream, { mimeType });
+    function togglePlay() {
+        if (!activeTrackBuffer) return;
+        if (isPlaying) {
+            audioCtx.suspend();
+            isPlaying = false;
+            document.getElementById('playBtn').textContent = 'Ijro';
+        } else {
+            audioCtx.resume();
+            isPlaying = true;
+            document.getElementById('playBtn').textContent = 'To‘xtatish';
+        }
+    }
 
-        mediaRecorder.ondataavailable = (e) => {
-            if (e.data.size > 0) {
-                recordedChunks.push(e.data);
+    function updateBass() {
+        if (!subBassFilter || !punchBassFilter) return;
+        subBassFilter.gain.value = document.getElementById('subBass').value;
+        punchBassFilter.gain.value = document.getElementById('punchBass').value;
+        document.getElementById('subVal').textContent = subBassFilter.gain.value + 'dB';
+        document.getElementById('punchVal').textContent = punchBassFilter.gain.value + 'dB';
+    }
+
+    function setupTrack2Loader() {
+        document.getElementById('track2Input').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const arrayBuffer = await file.arrayBuffer();
+                track2Buffer = await audioCtx.decodeAudioData(arrayBuffer);
             }
-        };
+        });
+    }
 
-        mediaRecorder.onstop = () => {
-            const blob = new Blob(recordedChunks, { type: 'audio/mpeg' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.style.display = 'none';
-            a.href = url;
-            a.download = 'pro_musiqa_montaj.mp3';
-            document.body.appendChild(a);
-            a.click();
-            URL.revokeObjectURL(url);
+    function updateMixVolumes() {
+        const vol2 = document.getElementById('track2Vol').value;
+        document.getElementById('vol2Val').textContent = vol2 + '%';
+        if (gainNode2) {
+            gainNode2.gain.value = vol2 / 100;
+        }
+    }
 
-            exportBtn.disabled = false;
-            exportBtn.innerText = 'MP3 formatda yuklab olish';
-        };
+    // Eksport funksiyasi
+    async function exportMixedAudio() {
+        if (!activeTrackBuffer) return;
+        
+        const offlineCtx = new OfflineAudioContext(
+            2,
+            activeTrackBuffer.length,
+            activeTrackBuffer.sampleRate
+        );
+        
+        const source1 = offlineCtx.createBufferSource();
+        source1.buffer = activeTrackBuffer;
+        const g1 = offlineCtx.createGain();
+        source1.connect(g1);
+        g1.connect(offlineCtx.destination);
+        source1.start();
 
-        mediaRecorder.start();
+        if (track2Buffer) {
+            const source2 = offlineCtx.createBufferSource();
+            source2.buffer = track2Buffer;
+            const g2 = offlineCtx.createGain();
+            g2.gain.value = document.getElementById('track2Vol').value / 100;
+            source2.connect(g2);
+            g2.connect(offlineCtx.destination);
+            source2.start();
+        }
 
-        // 30 soniyadan so'ng yozishni avtomatik to'xtatish
-        setTimeout(() => {
-            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-                mediaRecorder.stop();
-                stopAll();
+        const renderedBuffer = await offlineCtx.startRendering();
+        downloadBlob(audioBufferToWav(renderedBuffer), 'GumburBass_Mix.wav');
+    }
+
+    function audioBufferToWav(buffer) {
+        // WAV fayl generatori
+        const numOfChan = buffer.numberOfChannels;
+        const length = buffer.length * numOfChan * 2 + 44;
+        const out = new ArrayBuffer(length);
+        const view = new DataView(out);
+        const channels = [];
+        let sample, offset = 0, pos = 0;
+
+        function setUint16(data) { view.setUint16(pos, data, true); pos += 2; }
+        function setUint32(data) { view.setUint32(pos, data, true); pos += 4; }
+
+        setUint32(0x46464952); setUint32(length - 8, true); setUint32(0x45564157);
+        setUint32(0x20746d66); setUint32(16, true); setUint16(1); setUint16(numOfChan);
+        setUint32(buffer.sampleRate, true); setUint32(buffer.sampleRate * 2 * numOfChan, true);
+        setUint16(numOfChan * 2); setUint16(16); setUint32(0x61746164, true); setUint32(length - pos - 4, true);
+
+        for (let i = 0; i < buffer.numberOfChannels; i++) channels.push(buffer.getChannelData(i));
+
+        while(pos < length) {
+            for (let i = 0; i < numOfChan; i++) {
+                sample = Math.max(-1, Math.min(1, channels[i][offset]));
+                sample = (0.5 + sample < 0 ? sample * 32768 : sample * 32767) | 0;
+                view.setInt16(pos, sample, true); pos += 2;
             }
-        }, 30000);
+            offset++;
+        }
+        return new Blob([out], { type: 'audio/wav' });
+    }
+
+    function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+    }
+
+    // Banner yangilash
+    function updateBanner() {
+        const url = document.getElementById('bannerUrlInput').value;
+        if(url) document.getElementById('bannerImage').src = url;
+    }
+
+    // Konvertatsiya qismi
+    async function convertAndDownload() {
+        const fileInput = document.getElementById('convertInput');
+        const format = document.getElementById('targetFormat').value;        if (!fileInput.files.length) retu        const file = fileInput.files[0];
+        const arrayBuffer = await file.arrayBuffer();
+        const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+
+        if (format === 'wav') {
+            const wavBlob = audioBufferToWav(audioBuffer);
+            downloadBlob(wavBlob, file.name.replace(/\.[^/.]+$/, "") + ".wav");
+        } else if (format === 'mp3') {
+            // MP3 konvertatsiya uchun Web Worker yoki tashqi kutubxona kerak.
+            // Hozirgi sodda misolda WAV sifatida qaytariladi, MP3 uchun maxsus kod moslanadi.
+            alert("MP3 uchun LameJS kutubxonasi talab etiladi.");
+        }
     }
 </script>
-
 </body>
 </html>
-
-
 
