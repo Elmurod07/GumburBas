@@ -1,4 +1,4 @@
-
+<!DOCTYPE html>
 <html lang="uz">
 <head>
     <meta charset="UTF-8">
@@ -19,17 +19,17 @@
         #bannerImage { width: 100%; height: 100%; object-fit: cover; }
         nav { display: flex; justify-content: space-around; background: var(--surface-color); padding: 10px 0; }
         nav button { background: none; border: none; color: var(--text-dim); padding: 10px; cursor: pointer; }
-        nav .active { color: var(--accent-color); border-bottom: 2px solid var(--accent-color); }
+        nav button.active { color: var(--accent-color); border-bottom: 2px solid var(--accent-color); }
         .tab-content { display: none; padding: 20px; flex: 1; }
         .tab-content.active { display: block; }
         .search-box { width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 5px; border: 1px solid #333; background: var(--surface-color); color: white; }
         .track-list { max-height: 300px; overflow-y: auto; }
         .track-item { padding: 10px; border-bottom: 1px solid #282830; cursor: pointer; display: flex; justify-content: space-between; }
         .track-item:hover { background: #23232b; }
-        .controls { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+        .controls { margin-top: 20px; display: flex; flex-direction: column; gap: 15px; }
         .slider-group { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-        button.btn-action { padding: 12px; background: var(--accent-color); border: none; color: white; cursor: pointer; border-radius: 5px; }
-        .footer-player { position: sticky; bottom: 0; background: var(--surface-color); padding: 15px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #333; }
+        button.btn-action { padding: 12px; background: var(--accent-color); border: none; color: white; cursor: pointer; border-radius: 5px; font-weight: bold; }
+        .footer-player { position: sticky; bottom: 0; background: var(--surface-color); padding: 15px; display: flex; align-items: center; justify-content: space-between; }
     </style>
 </head>
 <body>
@@ -37,7 +37,7 @@
 <header>GUMBURBASS PRO</header>
 
 <div class="banner-container">
-    <img id="bannerImage" src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?q=80&w=1000&auto=format&fit=crop" alt="Banner">
+    <img id="bannerImage" src="https://images.unsplash.com/photo-1598488035139-bdb2231ce04?q=80&w=1000&auto=format&fit=crop" alt="Banner">
 </div>
 
 <nav>
@@ -49,7 +49,8 @@
 
 <!-- Tab 1: Pleyer -->
 <div id="player" class="tab-content active">
-    <input type="text" id="searchInput" class="search-box" placeholder="Qo‘shiqlarni qidirish..." oninput="filterTracks()">
+    <input type="text" id="searchInput" class="search-box" placeholder="Qo'shiqlarni qidirish..." oninput="filterTracks()">
+    <input type="file" id="directoryPicker" multiple accept="audio/*" onchange="loadTracks(this.files)">
     <div id="trackList" class="track-list"></div>
 </div>
 
@@ -67,7 +68,6 @@
         <input type="range" id="track2Vol" min="0" max="500" value="100" oninput="updateMixVolumes()">
 
         <input type="file" id="track2Input" accept="audio/*">
-        
         <button class="btn-action" onclick="exportMixedAudio()">Eksport qilish (MP3/WAV)</button>
     </div>
 </div>
@@ -79,7 +79,7 @@
     <button class="btn-action" onclick="updateBanner()">Banniyni Yangilash</button>
 </div>
 
-<!-- Tab 4: Konvertor (YANGI) -->
+<!-- Tab 4: Konvertor -->
 <div id="converter" class="tab-content">
     <h3>Audio Konvertor</h3>
     <div class="controls">
@@ -99,17 +99,11 @@
 </div>
 
 <script>
-    let audioCtx;
-    let track1Source;
-    let track2Source;
-    let subBassFilter;
-    let punchBassFilter;
-    let gainNode1, gainNode2, merger;
+    let audioCtx, track1Source, track2Source, subBassFilter, punchBassFilter, gainNode1, gainNode2;
     let tracks = [];
     let activeTrackBuffer = null;
     let track2Buffer = null;
     let isPlaying = false;
-    let audioElement = new Audio();
 
     function initAudio() {
         if (!audioCtx) {
@@ -121,7 +115,7 @@
             subBassFilter.frequency.value = 60;
             subBassFilter.gain.value = 0;
 
-            punchBassFilter.type = ' peaking';
+            punchBassFilter.type = 'peaking';
             punchBassFilter.frequency.value = 100;
             punchBassFilter.gain.value = 0;
             punchBassFilter.Q.value = 1.0;
@@ -131,7 +125,6 @@
         }
     }
 
-    // Tab navigatsiyasi
     function showTab(tabId) {
         document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
         document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
@@ -139,30 +132,14 @@
         event.currentTarget.classList.add('active');
     }
 
-    // Fayllarni skanerlash 
-    window.addEventListener('DOMContentLoaded', () => {
-        setupFileAccess();
-        setupTrack2Loader();
-    });
+    // Fayllarni yuklash
+    document.getElementById('directoryPicker').addEventListener('change', (e) => loadTracks(e.target.files));
 
-    async function setupFileAccess() {
-        try {
-            const dirHandle = await window.showDirectoryPicker();
-            for await (const entry of dirHandle.values()) {
-                if (entry.kind === 'file' && (entry.name.endsWith('.mp3') || entry.name.endsWith('.wav'))) {
-                    const file = await entry.getFile();
-                    tracks.push(file);
-                }
-            }
-            renderTracks();
-        } catch (e) {
-            console.log("Ruxsat berilmadi yoki fayl yo‘q");
-        }
-    }
-
-    function renderTracks() {
+    function loadTracks(files) {
+        initAudio();
         const list = document.getElementById('trackList');
         list.innerHTML = '';
+        tracks = Array.from(files);
         tracks.forEach(file => {
             const div = document.createElement('div');
             div.className = 'track-item';
@@ -172,21 +149,11 @@
         });
     }
 
-    function filterTracks() {
-        const query = document.getElementById('searchInput').value.toLowerCase();
-        const items = document.querySelectorAll('.track-item');
-        items.forEach(item => {
-            item.style.display = item.textContent.toLowerCase().includes(query) ? 'flex' : 'none';
-        });
-    }
-
     async function loadTrackAndPlay(file) {
         initAudio();
         document.getElementById('currentTrackName').textContent = file.name;
-        
         const arrayBuffer = await file.arrayBuffer();
         activeTrackBuffer = await audioCtx.decodeAudioData(arrayBuffer);
-        
         playActiveBuffer();
     }
 
@@ -196,14 +163,14 @@
         
         track1Source = audioCtx.createBufferSource();
         track1Source.buffer = activeTrackBuffer;
-        
         gainNode1 = audioCtx.createGain();
+        
         track1Source.connect(gainNode1);
         gainNode1.connect(subBassFilter);
         
         track1Source.start();
         isPlaying = true;
-        document.getElementById('playBtn').textContent = 'To‘xtatish';
+        document.getElementById('playBtn').textContent = 'To\'xtatish';
     }
 
     function togglePlay() {
@@ -215,7 +182,7 @@
         } else {
             audioCtx.resume();
             isPlaying = true;
-            document.getElementById('playBtn').textContent = 'To‘xtatish';
+            document.getElementById('playBtn').textContent = 'To\'xtatish';
         }
     }
 
@@ -227,34 +194,41 @@
         document.getElementById('punchVal').textContent = punchBassFilter.gain.value + 'dB';
     }
 
-    function setupTrack2Loader() {
-        document.getElementById('track2Input').addEventListener('change', async (e) => {
-            const file = e.target.files[0];
-            if (file) {
-                const arrayBuffer = await file.arrayBuffer();
-                track2Buffer = await audioCtx.decodeAudioData(arrayBuffer);
-            }
-        });
-    }
+    // 2-Trek yuklash
+    document.getElementById('track2Input').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const arrayBuffer = await file.arrayBuffer();
+            track2Buffer = await audioCtx.decodeAudioData(arrayBuffer);
+        }
+    });
 
     function updateMixVolumes() {
         const vol2 = document.getElementById('track2Vol').value;
         document.getElementById('vol2Val').textContent = vol2 + '%';
-        if (gainNode2) {
-            gainNode2.gain.value = vol2 / 100;
-        }
+        if (gainNode2) gainNode2.gain.value = vol2 / 100;
     }
 
-    // Eksport funksiyasi
+    function updateBanner() {
+        const url = document.getElementById('bannerUrlInput').value;
+        if (url) document.getElementById('bannerImage').src = url;
+    }
+
+    function filterTracks() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        document.querySelectorAll('.track-item').forEach(item => {
+            item.style.display = item.textContent.toLowerCase().includes(query) ? 'flex' : 'none';
+        });
+    }
+
     async function exportMixedAudio() {
         if (!activeTrackBuffer) return;
-        
         const offlineCtx = new OfflineAudioContext(
             2,
             activeTrackBuffer.length,
             activeTrackBuffer.sampleRate
         );
-        
+
         const source1 = offlineCtx.createBufferSource();
         source1.buffer = activeTrackBuffer;
         const g1 = offlineCtx.createGain();
@@ -277,31 +251,30 @@
     }
 
     function audioBufferToWav(buffer) {
-        // WAV fayl generatori
         const numOfChan = buffer.numberOfChannels;
         const length = buffer.length * numOfChan * 2 + 44;
         const out = new ArrayBuffer(length);
         const view = new DataView(out);
-        const channels = [];
-        let sample, offset = 0, pos = 0;
+        let pos = 0;
 
         function setUint16(data) { view.setUint16(pos, data, true); pos += 2; }
         function setUint32(data) { view.setUint32(pos, data, true); pos += 4; }
 
-        setUint32(0x46464952); setUint32(length - 8, true); setUint32(0x45564157);
-        setUint32(0x20746d66); setUint32(16, true); setUint16(1); setUint16(numOfChan);
-        setUint32(buffer.sampleRate, true); setUint32(buffer.sampleRate * 2 * numOfChan, true);
-        setUint16(numOfChan * 2); setUint16(16); setUint32(0x61746164, true); setUint32(length - pos - 4, true);
+        setUint32(0x46464952); setUint32(length - 8); setUint32(0x45564157);
+        setUint32(0x20746d66); setUint32(16); setUint16(1); setUint16(numOfChan);
+        setUint32(buffer.sampleRate); setUint32(buffer.sampleRate * 2 * numOfChan);
+        setUint16(numOfChan * 2); setUint16(16);
+        setUint32(0x61746164); setUint32(length - pos - 4);
 
-        for (let i = 0; i < buffer.numberOfChannels; i++) channels.push(buffer.getChannelData(i));
-
-        while(pos < length) {
+        const channels = [];
+        for (let i = 0; i < numOfChan; i++) channels.push(buffer.getChannelData(i));
+        while (pos < length) {
             for (let i = 0; i < numOfChan; i++) {
-                sample = Math.max(-1, Math.min(1, channels[i][offset]));
+                let sample = Math.max(-1, Math.min(1, channels[i][Math.floor(pos / 4)]));
                 sample = (0.5 + sample < 0 ? sample * 32768 : sample * 32767) | 0;
-                view.setInt16(pos, sample, true); pos += 2;
+                view.setInt16(pos, sample, true);
+                pos += 2;
             }
-            offset++;
         }
         return new Blob([out], { type: 'audio/wav' });
     }
@@ -312,31 +285,24 @@
         a.href = url;
         a.download = filename;
         a.click();
+        URL.revokeObjectURL(url);
     }
 
-    // Banner yangilash
-    function updateBanner() {
-        const url = document.getElementById('bannerUrlInput').value;
-        if(url) document.getElementById('bannerImage').src = url;
-    }
-
-    // Konvertatsiya qismi
     async function convertAndDownload() {
         const fileInput = document.getElementById('convertInput');
-        const format = document.getElementById('targetFormat').value;        if (!fileInput.files.length) retu        const file = fileInput.files[0];
-        const arrayBuffer = await file.arrayBuffer();
+        const format = document.getElementById('targetFormat').value;
+        if (!fileInput.files.length) return;
+        const arrayBuffer = await fileInput.files[0].arrayBuffer();
         const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
-
         if (format === 'wav') {
-            const wavBlob = audioBufferToWav(audioBuffer);
-            downloadBlob(wavBlob, file.name.replace(/\.[^/.]+$/, "") + ".wav");
-        } else if (format === 'mp3') {
-            // MP3 konvertatsiya uchun Web Worker yoki tashqi kutubxona kerak.
-            // Hozirgi sodda misolda WAV sifatida qaytariladi, MP3 uchun maxsus kod moslanadi.
-            alert("MP3 uchun LameJS kutubxonasi talab etiladi.");
+            downloadBlob(audioBufferToWav(audioBuffer), fileInput.files[0].name.replace(/\.[^/.]+$/, "") + '.wav');
+        } else {
+            alert("MP3 konvertatsiyasi uchun qo'shimcha kutubxona talab qilinadi.");
         }
     }
 </script>
+
 </body>
 </html>
+
 
