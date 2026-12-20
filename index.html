@@ -1,308 +1,996 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GumburBass Pro</title>
-    <style>
-        :root {
-            --bg-color: #0f0f12;
-            --surface-color: #1a1a20;
-            --accent-color: #ff3300;
-            --text-main: #ffffff;
-            --text-dim: #a0a0a7;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: sans-serif; background: var(--bg-color); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
-        header { background: var(--surface-color); padding: 15px; text-align: center; font-weight: bold; border-bottom: 2px solid var(--accent-color); }
-        .banner-container { width: 100%; height: 120px; overflow: hidden; position: relative; }
-        #bannerImage { width: 100%; height: 100%; object-fit: cover; }
-        nav { display: flex; justify-content: space-around; background: var(--surface-color); padding: 10px 0; }
-        nav button { background: none; border: none; color: var(--text-dim); padding: 10px; cursor: pointer; }
-        nav button.active { color: var(--accent-color); border-bottom: 2px solid var(--accent-color); }
-        .tab-content { display: none; padding: 20px; flex: 1; }
-        .tab-content.active { display: block; }
-        .search-box { width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 5px; border: 1px solid #333; background: var(--surface-color); color: white; }
-        .track-list { max-height: 300px; overflow-y: auto; }
-        .track-item { padding: 10px; border-bottom: 1px solid #282830; cursor: pointer; display: flex; justify-content: space-between; }
-        .track-item:hover { background: #23232b; }
-        .controls { margin-top: 20px; display: flex; flex-direction: column; gap: 15px; }
-        .slider-group { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-        button.btn-action { padding: 12px; background: var(--accent-color); border: none; color: white; cursor: pointer; border-radius: 5px; font-weight: bold; }
-        .footer-player { position: sticky; bottom: 0; background: var(--surface-color); padding: 15px; display: flex; align-items: center; justify-content: space-between; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GumburBass Pro</title>
+  <style>
+    :root {
+      --bg-color: #0c0c10;
+      --panel-bg: #16161c;
+      --text-color: #f0f0f5;
+      --accent-color: #ff5500;
+      --border-color: #262633;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, #16161c 0%, #0c0c10 100%);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--accent-color);
+      letter-spacing: -1px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-color);
+      color: white;
+    }
+
+    .btn-secondary {
+      background-color: #2a2a35;
+      color: var(--text-color);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 5px;
+      background: var(--panel-bg);
+      padding: 4px;
+      border-radius: 8px;
+      margin: 20px 0;
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-color);
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .nav-tab.active {
+      background-color: var(--accent-color);
+      color: white;
+    }
+
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: rgba(22, 22, 28, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    .player-visual {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .album-art {
+      width: 180px;
+      height: 180px;
+      border-radius: 16px;
+      background: #2a2a35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: #666;
+      overflow: hidden;
+    }
+
+    .album-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .track-info {
+      text-align: center;
+    }
+
+    .track-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .track-artist {
+      color: #888;
+      font-size: 0.9rem;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-color);
+    }
+
+    .time-code {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #888;
+    }
+
+    .player-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    .play-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: white;
+      color: black;
+      border: none;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 0.9rem;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="color"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: #101016;
+      color: var(--text-color);
+      font-size: 0.95rem;
+    }
+
+    input[type="color"] {
+      height: 44px;
+      padding: 4px;
+      cursor: pointer;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .file-upload-label {
+      display: inline-block;
+      padding: 12px 20px;
+      background: #2a2a32;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    /* Karaoke vertical faders */
+    .faders-container {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 20px;
+      padding: 20px 10px;
+      margin-top: 10px;
+      background: #101016;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    .fader-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .vertical-fader-wrapper {
+      height: 180px;
+      width: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vertical-fader {
+      width: 160px !important;
+      transform: rotate(-90deg);
+      cursor: pointer;
+    }
+
+    .fader-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--accent-color);
+    }
+
+    /* Admin panel */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 15px 0;
+    }
+
+    .stat-card {
+      background: #101016;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent-color);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .modal h3 {
+      margin-bottom: 12px;
+    }
+
+    .note {
+      font-size: 0.8rem;
+      color: #888;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .checkbox-row input {
+      accent-color: var(--accent-color);
+      width: 18px;
+      height: 18px;
+    }
+
+    .admin-list {
+      list-style: none;
+      margin: 10px 0;
+      padding: 0;
+    }
+
+    .admin-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #101016;
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      border: 1px solid var(--border-color);
+      font-size: 0.9rem;
+    }
+  </style>
 </head>
 <body>
 
-<header>GUMBURBASS PRO</header>
-
-<div class="banner-container">
-    <img id="bannerImage" src="https://images.unsplash.com/photo-1598488035139-bdb2231ce04?q=80&w=1000&auto=format&fit=crop" alt="Banner">
-</div>
-
-<nav>
-    <button class="active" onclick="showTab('player')">Pleyer</button>
-    <button onclick="showTab('editor')">Muharrir</button>
-    <button onclick="showTab('settings')">Sozlamalar</button>
-    <button onclick="showTab('converter')">Konvertor</button>
-</nav>
-
-<!-- Tab 1: Pleyer -->
-<div id="player" class="tab-content active">
-    <input type="text" id="searchInput" class="search-box" placeholder="Qo'shiqlarni qidirish..." oninput="filterTracks()">
-    <input type="file" id="directoryPicker" multiple accept="audio/*" onchange="loadTracks(this.files)">
-    <div id="trackList" class="track-list"></div>
-</div>
-
-<!-- Tab 2: Muharrir -->
-<div id="editor" class="tab-content">
-    <h3>Bass va Mikshir Sozlamalari</h3>
+  <header class="header">
+    <div class="logo" id="appLogo">GUMBURBASS PRO</div>
     <div class="controls">
-        <label>Sub-Bass (Hz): <span id="subVal">0dB</span></label>
-        <input type="range" id="subBass" min="-12" max="12" value="0" oninput="updateBass()">
-
-        <label>Punch-Bass (Hz): <span id="punchVal">0dB</span></label>
-        <input type="range" id="punchBass" min="-12" max="12" value="0" oninput="updateBass()">
-
-        <label>2-Trek Balandligi (%): <span id="vol2Val">100%</span></label>
-        <input type="range" id="track2Vol" min="0" max="500" value="100" oninput="updateMixVolumes()">
-
-        <input type="file" id="track2Input" accept="audio/*">
-        <button class="btn-action" onclick="exportMixedAudio()">Eksport qilish (MP3/WAV)</button>
+      <span id="userLabel">Mehmon</span>
+      <button class="btn btn-primary" id="authBtn">Kirish</button>
     </div>
-</div>
+  </header>
 
-<!-- Tab 3: Sozlamalar -->
-<div id="settings" class="tab-content">
-    <h3>Banner Sozlamalari</h3>
-    <input type="text" id="bannerUrlInput" class="search-box" placeholder="Rasm URL manzilini kiriting">
-    <button class="btn-action" onclick="updateBanner()">Banniyni Yangilash</button>
-</div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-section="player" onclick="showSection('player', this)">Pleyer</button>
+    <button class="nav-tab" data-section="editor" onclick="showSection('editor', this)">Bass Sozlama</button>
+    <button class="nav-tab" data-section="studio" id="tabStudio" onclick="showSection('studio', this)">Studio</button>
+    <button class="nav-tab" data-section="karaoke" id="tabKaraoke" onclick="showSection('karaoke', this)">Karaoke</button>
+    <button class="nav-tab" data-section="admin" id="tabAdmin" style="display:none;" onclick="showSection('admin', this)">Admin Panel</button>
+  </nav>
 
-<!-- Tab 4: Konvertor -->
-<div id="converter" class="tab-content">
-    <h3>Audio Konvertor</h3>
-    <div class="controls">
-        <input type="file" id="convertInput" accept="audio/*">
-        <label>Maqsadli Format:</label>
-        <select id="targetFormat" style="padding: 10px; background: var(--surface-color); color: white;">
-            <option value="mp3">MP3</option>
-            <option value="wav">WAV</option>
-        </select>
-        <button class="btn-action" onclick="convertAndDownload()">Konvertatsiya qilish</button>
+  <main class="content">
+    <section id="player-section" class="card">
+      <div class="player-visual">
+        <div class="album-art" id="albumArtBox">♪</div>
+        <div class="track-info">
+          <div class="track-title" id="trackTitle">Noma'lum trek</div>
+          <div class="track-artist" id="trackArtist">GumburBass Studio</div>
+        </div>
+      </div>
+
+      <div class="slider-group">
+        <input type="range" id="progressBar" value="0" max="100">
+        <div class="time-code">
+          <span id="currentTime">0:00</span>
+          <span id="duration">0:00</span>
+        </div>
+      </div>
+
+      <div class="player-controls">
+        <button class="icon-btn">🔀</button>
+        <button class="icon-btn">⏮</button>
+        <button class="play-btn" id="playBtn">▶</button>
+        <button class="icon-btn">⏭</button>
+        <button class="icon-btn">🔁</button>
+      </div>
+
+      <div style="margin-top: 15px; text-align: center;">
+        <label class="file-upload-label" for="audioFile">Musiqa tanlash</label>
+        <input type="file" id="audioFile" accept="audio/*">
+      </div>
+    </section>
+
+    <section id="editor-section" class="card" style="display: none;">
+      <h3>Bass va Mikshir</h3>
+      <div class="form-group" style="margin-top: 15px;">
+        <label>Sub-Bass (Hz): <span id="sub-val">0 dB</span></label>
+        <input type="range" id="sub-bass" min="-12" max="24" value="0">
+      </div>
+      <div class="form-group">
+        <label>Punch-Bass (Hz): <span id="punch-val">0 dB</span></label>
+        <input type="range" id="punch-bass" min="-12" max="24" value="0">
+      </div>
+      <button class="btn btn-primary" id="applyBass">Saqlash</button>
+    </section>
+
+    <section id="studio-section" class="card" style="display: none;">
+      <h3>Ovoz Yozish</h3>
+      <button class="btn btn-primary" id="recordBtn" style="margin-top: 15px;">Yozishni Boshlash</button>
+    </section>
+
+    <section id="karaoke-section" class="card" style="display: none;">
+      <h3>Karaoke (Minusovka)</h3>
+      <p class="note" id="karaokeTrackStatus">Pleyerdan musiqa tanlang yoki quyidagi tugma orqali qo'shiq yuklang.</p>
+
+      <div style="margin: 12px 0;">
+        <label class="file-upload-label" for="karaokeFile">Karaoke uchun qo'shiq yuklash</label>
+        <input type="file" id="karaokeFile" accept="audio/*">
+      </div>
+
+      <div class="faders-container">
+        <div class="fader-column">
+          <div class="fader-value" id="musicFaderVal">100%</div>
+          <div class="vertical-fader-wrapper">
+            <input type="range" class="vertical-fader" id="musicFader" min="0" max="100" value="100">
+          </div>
+          <label for="musicFader">Musiqa (Instrumental)</label>
+          <button class="btn btn-secondary" onclick="setFader('musicFader', 0)">O'chirish</button>
+        </div>
+
+        <div class="fader-column">
+          <div class="fader-value" id="vocalFaderVal">100%</div>
+          <div class="vertical-fader-wrapper">
+            <input type="range" class="vertical-fader" id="vocalFader" min="0" max="100" value="100">
+          </div>
+          <label for="vocalFader">Vokal (Ovoz)</label>
+          <button class="btn btn-secondary" onclick="setFader('vocalFader', 0)">O'chirish</button>
+        </div>
+      </div>
+
+      <div class="player-controls" style="margin-top: 15px;">
+        <button class="btn btn-primary" id="karaokePlayBtn">Ijro etish</button>
+        <button class="btn btn-secondary" id="karaokeResetBtn">Qayta tiklash (100%)</button>
+        <button class="btn btn-primary" onclick="openExportModal()">Eksport qilish</button>
+      </div>
+      <p class="note">Eslatma: Markaziy (mono) vokal va yon (stereo) musiqa real vaqtda Web Audio mid/side fazaviy filtri yordamida ajratiladi.</p>
+    </section>
+
+    <section id="admin-section" class="card" style="display: none;">
+      <h3>Admin Panel</h3>
+      
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num" id="statTotalUsers">1</div>
+          <div class="stat-label">Jami foydalanuvchilar</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statActiveUsers">1</div>
+          <div class="stat-label">Hozir faol</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statTracksLoaded">0</div>
+          <div class="stat-label">Yuklangan treklar</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statKaraokeUses">0</div>
+          <div class="stat-label">Karaoke ishlatildi</div>
+        </div>
+      </div>
+
+      <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 16px 0;">
+
+      <h4>Adminlar Boshqaruvi</h4>
+      <div class="form-group" style="margin-top: 10px;">
+        <label for="newAdminEmail">Yangi Admin Google Akkounti</label>
+        <div style="display: flex; gap: 8px;">
+          <input type="email" id="newAdminEmail" placeholder="admin2@gmail.com" style="flex:1;">
+          <button class="btn btn-primary" id="addAdminBtn">Qo'shish</button>
+        </div>
+      </div>
+      <ul class="admin-list" id="adminList"></ul>
+
+      <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 16px 0;">
+
+      <h4>Interfeysni boshqarish</h4>
+      <div class="form-group" style="margin-top: 10px;">
+        <label for="adminLogoInput">Ilova nomi (Logo)</label>
+        <input type="text" id="adminLogoInput" value="GUMBURBASS PRO">
+      </div>
+      <div class="form-group">
+        <label for="adminArtistInput">Standart ijrochi nomi</label>
+        <input type="text" id="adminArtistInput" value="GumburBass Studio">
+      </div>
+      <div class="form-group">
+        <label for="adminAccentInput">Asosiy rang (Accent)</label>
+        <input type="color" id="adminAccentInput" value="#ff5500">
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="toggleStudioTab" checked>
+        <label for="toggleStudioTab" style="margin:0;">Studio bo'limini ko'rsatish</label>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="toggleKaraokeTab" checked>
+        <label for="toggleKaraokeTab" style="margin:0;">Karaoke bo'limini ko'rsatish</label>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top: 14px;">
+        <button class="btn btn-primary" id="saveAdminSettings">O'zgarishlarni saqlash</button>
+        <button class="btn btn-secondary" id="resetAdminSettings">Standartga qaytarish</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="authModal">
+    <div class="modal">
+      <h3>Google akkaunt bilan kirish</h3>
+      <div class="form-group">
+        <label for="emailInput">Google Email</label>
+        <input type="email" id="emailInput" placeholder="elmurodxaliqov2@gmail.com">
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-primary" id="loginSubmitBtn" style="flex:1;">Kirish</button>
+        <button class="btn btn-secondary" id="loginCancelBtn">Bekor qilish</button>
+      </div>
+      <p class="note">Faqat ro'yxatdan o'tgan Adminlar uchun panel ochiladi.</p>
     </div>
-</div>
+  </div>
 
-<div class="footer-player">
-    <span id="currentTrackName">Trek tanlanmagan</span>
-    <button class="btn-action" id="playBtn" onclick="togglePlay()">Ijro</button>
-</div>
+  <div class="modal-overlay" id="exportModal">
+    <div class="modal">
+      <h3>Trekni Eksport Qilish</h3>
+      <div class="form-group">
+        <label>Trek Nomi</label>
+        <input type="text" id="exportTitleInput" value="Mening Trekim">
+      </div>
+      <div class="form-group">
+        <label>Ijrochi (Artist)</label>
+        <input type="text" id="exportArtistInput" value="GumburBass Studio">
+      </div>
+      <div class="form-group">
+        <label>Muqova Rasmi</label>
+        <label class="file-upload-label" for="artInput" style="width:100%;">Rasm Tanlash</label>
+        <input type="file" id="artInput" accept="image/*">
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-primary" onclick="startExport()" id="exportSubmitBtn" style="flex:1;">Yuklab Olish</button>
+        <button class="btn btn-secondary" onclick="closeExportModal()">Bekor qilish</button>
+      </div>
+    </div>
+  </div>
 
-<script>
-    let audioCtx, track1Source, track2Source, subBassFilter, punchBassFilter, gainNode1, gainNode2;
-    let tracks = [];
-    let activeTrackBuffer = null;
-    let track2Buffer = null;
-    let isPlaying = false;
+  <script>
+    const PRIMARY_ADMIN = 'elmurodxaliqov2@gmail.com';
+    let adminList = JSON.parse(localStorage.getItem('gb_admin_list')) || [PRIMARY_ADMIN];
+    let currentUser = localStorage.getItem('gb_user') || null;
+    let stats = JSON.parse(localStorage.getItem('gb_stats')) || {
+      totalUsers: 1,
+      activeUsers: 1,
+      tracksLoaded: 0,
+      karaokeUses: 0
+    };
+    let currentArtUrl = null;
 
-    function initAudio() {
-        if (!audioCtx) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            subBassFilter = audioCtx.createBiquadFilter();
-            punchBassFilter = audioCtx.createBiquadFilter();
-
-            subBassFilter.type = 'lowshelf';
-            subBassFilter.frequency.value = 60;
-            subBassFilter.gain.value = 0;
-
-            punchBassFilter.type = 'peaking';
-            punchBassFilter.frequency.value = 100;
-            punchBassFilter.gain.value = 0;
-            punchBassFilter.Q.value = 1.0;
-
-            subBassFilter.connect(punchBassFilter);
-            punchBassFilter.connect(audioCtx.destination);
-        }
+    function saveStats() {
+      localStorage.setItem('gb_stats', JSON.stringify(stats));
+      document.getElementById('statTotalUsers').textContent = stats.totalUsers;
+      document.getElementById('statActiveUsers').textContent = stats.activeUsers;
+      document.getElementById('statTracksLoaded').textContent = stats.tracksLoaded;
+      document.getElementById('statKaraokeUses').textContent = stats.karaokeUses;
     }
 
-    function showTab(tabId) {
-        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
-        document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
-        document.getElementById(tabId).classList.add('active');
-        event.currentTarget.classList.add('active');
+    function updateAdminUI() {
+      localStorage.setItem('gb_admin_list', JSON.stringify(adminList));
+      const listElement = document.getElementById('adminList');
+      listElement.innerHTML = '';
+      
+      adminList.forEach(email => {
+        const li = document.createElement('li');
+        li.className = 'admin-item';
+        li.innerHTML = `
+          <span>${email}</span>
+          ${email.toLowerCase() !== PRIMARY_ADMIN.toLowerCase() ? `<button class="btn btn-secondary" style="padding:4px 8px; font-size:0.8rem;" onclick="removeAdmin('${email}')">O'chirish</button>` : '<span>Asosiy</span>'}
+        `;
+        listElement.appendChild(li);
+      });
     }
 
-    // Fayllarni yuklash
-    document.getElementById('directoryPicker').addEventListener('change', (e) => loadTracks(e.target.files));
-
-    function loadTracks(files) {
-        initAudio();
-        const list = document.getElementById('trackList');
-        list.innerHTML = '';
-        tracks = Array.from(files);
-        tracks.forEach(file => {
-            const div = document.createElement('div');
-            div.className = 'track-item';
-            div.textContent = file.name;
-            div.onclick = () => loadTrackAndPlay(file);
-            list.appendChild(div);
-        });
+    function removeAdmin(email) {
+      if (confirm(`Rostdan ham ${email} ni adminlikdan o'chirmoqchimisiz?`)) {
+        adminList = adminList.filter(a => a.toLowerCase() !== email.toLowerCase());
+        updateAdminUI();
+        updateAuthUI();
+      }
     }
 
-    async function loadTrackAndPlay(file) {
-        initAudio();
-        document.getElementById('currentTrackName').textContent = file.name;
-        const arrayBuffer = await file.arrayBuffer();
-        activeTrackBuffer = await audioCtx.decodeAudioData(arrayBuffer);
-        playActiveBuffer();
-    }
-
-    function playActiveBuffer() {
-        if (!activeTrackBuffer) return;
-        if (track1Source) track1Source.stop();
-        
-        track1Source = audioCtx.createBufferSource();
-        track1Source.buffer = activeTrackBuffer;
-        gainNode1 = audioCtx.createGain();
-        
-        track1Source.connect(gainNode1);
-        gainNode1.connect(subBassFilter);
-        
-        track1Source.start();
-        isPlaying = true;
-        document.getElementById('playBtn').textContent = 'To\'xtatish';
-    }
-
-    function togglePlay() {
-        if (!activeTrackBuffer) return;
-        if (isPlaying) {
-            audioCtx.suspend();
-            isPlaying = false;
-            document.getElementById('playBtn').textContent = 'Ijro';
-        } else {
-            audioCtx.resume();
-            isPlaying = true;
-            document.getElementById('playBtn').textContent = 'To\'xtatish';
-        }
-    }
-
-    function updateBass() {
-        if (!subBassFilter || !punchBassFilter) return;
-        subBassFilter.gain.value = document.getElementById('subBass').value;
-        punchBassFilter.gain.value = document.getElementById('punchBass').value;
-        document.getElementById('subVal').textContent = subBassFilter.gain.value + 'dB';
-        document.getElementById('punchVal').textContent = punchBassFilter.gain.value + 'dB';
-    }
-
-    // 2-Trek yuklash
-    document.getElementById('track2Input').addEventListener('change', async (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            const arrayBuffer = await file.arrayBuffer();
-            track2Buffer = await audioCtx.decodeAudioData(arrayBuffer);
-        }
+    document.getElementById('addAdminBtn').addEventListener('click', () => {
+      const email = document.getElementById('newAdminEmail').value.trim().toLowerCase();
+      if (email && email.includes('@') && !adminList.includes(email)) {
+        adminList.push(email);
+        updateAdminUI();
+        document.getElementById('newAdminEmail').value = '';
+      }
     });
 
-    function updateMixVolumes() {
-        const vol2 = document.getElementById('track2Vol').value;
-        document.getElementById('vol2Val').textContent = vol2 + '%';
-        if (gainNode2) gainNode2.gain.value = vol2 / 100;
+    function applySavedTheme() {
+      const cfg = JSON.parse(localStorage.getItem('gb_ui_config'));
+      if (!cfg) return;
+      document.documentElement.style.setProperty('--accent-color', cfg.accent);
+      document.getElementById('appLogo').textContent = cfg.logo;
+      document.getElementById('trackArtist').textContent = cfg.artist;
+      document.getElementById('tabStudio').style.display = cfg.showStudio ? '' : 'none';
+      document.getElementById('tabKaraoke').style.display = cfg.showKaraoke ? '' : 'none';
+
+      document.getElementById('adminLogoInput').value = cfg.logo;
+      document.getElementById('adminArtistInput').value = cfg.artist;
+      document.getElementById('adminAccentInput').value = cfg.accent;
+      document.getElementById('toggleStudioTab').checked = cfg.showStudio;
+      document.getElementById('toggleKaraokeTab').checked = cfg.showKaraoke;
     }
 
-    function updateBanner() {
-        const url = document.getElementById('bannerUrlInput').value;
-        if (url) document.getElementById('bannerImage').src = url;
-    }
+    function updateAuthUI() {
+      const userLabel = document.getElementById('userLabel');
+      const authBtn = document.getElementById('authBtn');
+      const tabAdmin = document.getElementById('tabAdmin');
+      const isAdmin = currentUser && adminList.some(a => a.toLowerCase() === currentUser.toLowerCase());
 
-    function filterTracks() {
-        const query = document.getElementById('searchInput').value.toLowerCase();
-        document.querySelectorAll('.track-item').forEach(item => {
-            item.style.display = item.textContent.toLowerCase().includes(query) ? 'flex' : 'none';
-        });
-    }
-
-    async function exportMixedAudio() {
-        if (!activeTrackBuffer) return;
-        const offlineCtx = new OfflineAudioContext(
-            2,
-            activeTrackBuffer.length,
-            activeTrackBuffer.sampleRate
-        );
-
-        const source1 = offlineCtx.createBufferSource();
-        source1.buffer = activeTrackBuffer;
-        const g1 = offlineCtx.createGain();
-        source1.connect(g1);
-        g1.connect(offlineCtx.destination);
-        source1.start();
-
-        if (track2Buffer) {
-            const source2 = offlineCtx.createBufferSource();
-            source2.buffer = track2Buffer;
-            const g2 = offlineCtx.createGain();
-            g2.gain.value = document.getElementById('track2Vol').value / 100;
-            source2.connect(g2);
-            g2.connect(offlineCtx.destination);
-            source2.start();
+      if (currentUser) {
+        userLabel.textContent = currentUser.split('@')[0];
+        authBtn.textContent = 'Chiqish';
+        tabAdmin.style.display = isAdmin ? '' : 'none';
+      } else {
+        userLabel.textContent = 'Mehmon';
+        authBtn.textContent = 'Kirish';
+        tabAdmin.style.display = 'none';
+        if (document.getElementById('admin-section').style.display !== 'none') {
+          showSection('player', document.querySelector('[data-section="player"]'));
         }
-
-        const renderedBuffer = await offlineCtx.startRendering();
-        downloadBlob(audioBufferToWav(renderedBuffer), 'GumburBass_Mix.wav');
+      }
     }
 
-    function audioBufferToWav(buffer) {
-        const numOfChan = buffer.numberOfChannels;
-        const length = buffer.length * numOfChan * 2 + 44;
-        const out = new ArrayBuffer(length);
-        const view = new DataView(out);
-        let pos = 0;
-
-        function setUint16(data) { view.setUint16(pos, data, true); pos += 2; }
-        function setUint32(data) { view.setUint32(pos, data, true); pos += 4; }
-
-        setUint32(0x46464952); setUint32(length - 8); setUint32(0x45564157);
-        setUint32(0x20746d66); setUint32(16); setUint16(1); setUint16(numOfChan);
-        setUint32(buffer.sampleRate); setUint32(buffer.sampleRate * 2 * numOfChan);
-        setUint16(numOfChan * 2); setUint16(16);
-        setUint32(0x61746164); setUint32(length - pos - 4);
-
-        const channels = [];
-        for (let i = 0; i < numOfChan; i++) channels.push(buffer.getChannelData(i));
-        while (pos < length) {
-            for (let i = 0; i < numOfChan; i++) {
-                let sample = Math.max(-1, Math.min(1, channels[i][Math.floor(pos / 4)]));
-                sample = (0.5 + sample < 0 ? sample * 32768 : sample * 32767) | 0;
-                view.setInt16(pos, sample, true);
-                pos += 2;
-            }
-        }
-        return new Blob([out], { type: 'audio/wav' });
+    function showSection(id, btn) {
+      document.querySelectorAll('main > section').forEach(s => s.style.display = 'none');
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(`${id}-section`).style.display = 'block';
+      if (btn) btn.classList.add('active');
     }
 
-    function downloadBlob(blob, filename) {
+    document.getElementById('authBtn').addEventListener('click', () => {
+      if (currentUser) {
+        currentUser = null;
+        localStorage.removeItem('gb_user');
+        updateAuthUI();
+      } else {
+        document.getElementById('authModal').style.display = 'flex';
+      }
+    });
+
+    document.getElementById('loginCancelBtn').addEventListener('click', () => {
+      document.getElementById('authModal').style.display = 'none';
+    });
+
+    document.getElementById('loginSubmitBtn').addEventListener('click', () => {
+      const email = document.getElementById('emailInput').value.trim().toLowerCase();
+      if (!email || !email.includes('@')) return;
+      currentUser = email;
+      localStorage.setItem('gb_user', email);
+      stats.totalUsers = Math.max(stats.totalUsers, 1);
+      saveStats();
+      updateAuthUI();
+      document.getElementById('authModal').style.display = 'none';
+    });
+
+    document.getElementById('saveAdminSettings').addEventListener('click', () => {
+      const cfg = {
+        logo: document.getElementById('adminLogoInput').value || 'GUMBURBASS PRO',
+        artist: document.getElementById('adminArtistInput').value || 'GumburBass Studio',
+        accent: document.getElementById('adminAccentInput').value || '#ff5500',
+        showStudio: document.getElementById('toggleStudioTab').checked,
+        showKaraoke: document.getElementById('toggleKaraokeTab').checked
+      };
+      localStorage.setItem('gb_ui_config', JSON.stringify(cfg));
+      applySavedTheme();
+      alert('Interfeys sozlamalari saqlandi.');
+    });
+
+    document.getElementById('resetAdminSettings').addEventListener('click', () => {
+      localStorage.removeItem('gb_ui_config');
+      location.reload();
+    });
+
+    // Web Audio engine
+    let audioCtx = null;
+    let audioBuffer = null;
+    let sourceNode = null;
+    let bassFilter = null;
+    let punchFilter = null;
+    let midGainNode = null;
+    let sideGainNode = null;
+    let isPlaying = false;
+    let destNode = null;
+    let recorder = null;
+    let audioChunks = [];
+
+    function initAudioGraph() {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      destNode = audioCtx.createMediaStreamDestination();
+
+      bassFilter = audioCtx.createBiquadFilter();
+      bassFilter.type = 'lowshelf';
+      bassFilter.frequency.value = 80;
+      bassFilter.gain.value = Number(document.getElementById('sub-bass').value);
+
+      punchFilter = audioCtx.createBiquadFilter();
+      punchFilter.type = 'peaking';
+      punchFilter.frequency.value = 180;
+      punchFilter.Q.value = 1.2;
+      punchFilter.gain.value = Number(document.getElementById('punch-bass').value);
+
+      const splitter = audioCtx.createChannelSplitter(2);
+      const merger = audioCtx.createChannelMerger(2);
+
+      const midSum = audioCtx.createGain();
+      midSum.gain.value = 0.5;
+      midGainNode = audioCtx.createGain();
+      midGainNode.gain.value = 1.0;
+
+      const sideL = audioCtx.createGain();
+      sideL.gain.value = 0.5;
+      const sideRInvert = audioCtx.createGain();
+      sideRInvert.gain.value = -0.5;
+      const sideBus = audioCtx.createGain();
+      sideGainNode = audioCtx.createGain();
+      sideGainNode.gain.value = 1.0;
+      const sideRFlipOut = audioCtx.createGain();
+      sideRFlipOut.gain.value = -1.0;
+
+      bassFilter.connect(punchFilter);
+      punchFilter.connect(splitter);
+
+      splitter.connect(midSum, 0);
+      splitter.connect(midSum, 1);
+      midSum.connect(midGainNode);
+      midGainNode.connect(merger, 0, 0);
+      midGainNode.connect(merger, 0, 1);
+
+      splitter.connect(sideL, 0);
+      splitter.connect(sideRInvert, 1);
+      sideL.connect(sideBus);
+      sideRInvert.connect(sideBus);
+      sideBus.connect(sideGainNode);
+      sideGainNode.gain.value = 1.0;
+      sideGainNode.connect(merger, 0, 0);
+      sideRFlipOut.connect(merger, 0, 1);
+
+      merger.connect(audioCtx.destination);
+      merger.connect(destNode);
+    }
+
+    async function loadAudioFile(file) {
+      if (!file) return;
+      initAudioGraph();
+      const title = file.name.replace(/\.[^/.]+$/, '');
+      document.getElementById('trackTitle').textContent = title;
+      document.getElementById('exportTitleInput').value = title;
+      document.getElementById('karaokeTrackStatus').textContent = `Yuklangan trek: ${title}`;
+
+      const arrayBuffer = await file.arrayBuffer();
+      audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+      const dur = Math.floor(audioBuffer.duration);
+      const mins = Math.floor(dur / 60);
+      const secs = String(dur % 60).padStart(2, '0');
+      document.getElementById('duration').textContent = `${mins}:${secs}`;
+
+      stats.tracksLoaded += 1;
+      saveStats();
+      stopPlayback();
+    }
+
+    function stopPlayback() {
+      if (sourceNode) {
+        try { sourceNode.stop(); } catch (_) {}
+        sourceNode.disconnect();
+        sourceNode = null;
+      }
+      isPlaying = false;
+      document.getElementById('playBtn').textContent = '▶';
+      document.getElementById('karaokePlayBtn').textContent = 'Ijro etish';
+    }
+
+    function togglePlayback(fromKaraoke = false) {
+      if (!audioBuffer) return;
+      initAudioGraph();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      if (isPlaying) {
+        stopPlayback();
+        return;
+      }
+
+      sourceNode = audioCtx.createBufferSource();
+      sourceNode.buffer = audioBuffer;
+      sourceNode.connect(bassFilter);
+      sourceNode.onended = stopPlayback;
+      sourceNode.start(0);
+      isPlaying = true;
+      document.getElementById('playBtn').textContent = '⏸';
+      document.getElementById('karaokePlayBtn').textContent = "To'xtatish";
+
+      if (fromKaraoke) {
+        stats.karaokeUses += 1;
+        saveStats();
+      }
+    }
+
+    document.getElementById('audioFile').addEventListener('change', e => loadAudioFile(e.target.files[0]));
+    document.getElementById('karaokeFile').addEventListener('change', e => loadAudioFile(e.target.files[0]));
+    document.getElementById('playBtn').addEventListener('click', () => togglePlayback(false));
+    document.getElementById('karaokePlayBtn').addEventListener('click', () => togglePlayback(true));
+
+    function updateFaderGains() {
+      const musicVal = Number(document.getElementById('musicFader').value);
+      const vocalVal = Number(document.getElementById('vocalFader').value);
+      document.getElementById('musicFaderVal').textContent = `${musicVal}%`;
+      document.getElementById('vocalFaderVal').textContent = `${vocalVal}%`;
+      if (sideGainNode) sideGainNode.gain.value = musicVal / 100;
+      if (midGainNode) midGainNode.gain.value = vocalVal / 100;
+    }
+
+    function setFader(id, value) {
+      document.getElementById(id).value = value;
+      updateFaderGains();
+    }
+
+    document.getElementById('musicFader').addEventListener('input', updateFaderGains);
+    document.getElementById('vocalFader').addEventListener('input', updateFaderGains);
+    document.getElementById('karaokeResetBtn').addEventListener('click', () => {
+      document.getElementById('musicFader').value = 100;
+      document.getElementById('vocalFader').value = 100;
+      updateFaderGains();
+    });
+
+    document.getElementById('sub-bass').addEventListener('input', e => {
+      document.getElementById('sub-val').textContent = e.target.value + ' dB';
+      if (bassFilter) bassFilter.gain.value = Number(e.target.value);
+    });
+    document.getElementById('punch-bass').addEventListener('input', e => {
+      document.getElementById('punch-val').textContent = e.target.value + ' dB';
+      if (punchFilter) punchFilter.gain.value = Number(e.target.value);
+    });
+
+    let mediaRecorder, chunks = [];
+    document.getElementById('recordBtn').addEventListener('click', async () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        document.getElementById('recordBtn').textContent = 'Yozishni Boshlash';
+        return;
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      chunks = [];
+      mediaRecorder.ondataavailable = e => chunks.push(e.data);
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'audio/webm' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        a.click();
-        URL.revokeObjectURL(url);
+        new Audio(url).play();
+      };
+      mediaRecorder.start();
+      document.getElementById('recordBtn').textContent = "To'xtatish";
+    });
+
+    // Handle art upload
+    document.getElementById('artInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = event => {
+          currentArtUrl = event.target.result;
+          const box = document.getElementById('albumArtBox');
+          box.innerHTML = `<img src="${currentArtUrl}" alt="art">`;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Export modals
+    function openExportModal() {
+      if(!audioCtx) initAudioGraph();
+      document.getElementById('exportModal').style.display = 'flex';
     }
 
-    async function convertAndDownload() {
-        const fileInput = document.getElementById('convertInput');
-        const format = document.getElementById('targetFormat').value;
-        if (!fileInput.files.length) return;
-        const arrayBuffer = await fileInput.files[0].arrayBuffer();
-        const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
-        if (format === 'wav') {
-            downloadBlob(audioBufferToWav(audioBuffer), fileInput.files[0].name.replace(/\.[^/.]+$/, "") + '.wav');
-        } else {
-            alert("MP3 konvertatsiyasi uchun qo'shimcha kutubxona talab qilinadi.");
-        }
+    function closeExportModal() {
+      document.getElementById('exportModal').style.display = 'none';
+      if (recorder && recorder.state === 'recording') {
+        recorder.stop();
+      }
     }
-</script>
 
+    async function startExport() {
+      if (!audioBuffer) {
+        alert("Avval musiqa yuklang!");
+        return;
+      }
+      
+      const title = document.getElementById('exportTitleInput').value.trim() || 'Track';
+      const artist = document.getElementById('exportArtistInput').value.trim() || 'Studio';
+
+      document.getElementById('trackTitle').textContent = title;
+      document.getElementById('trackArtist').textContent = artist;
+
+      initAudioGraph();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      if (sourceNode) {
+        try { sourceNode.stop(); } catch (_) {}
+      }
+
+      recorder = new MediaRecorder(destNode.stream);
+      audioChunks = [];
+      recorder.ondataavailable = e => audioChunks.push(e.data);
+      recorder.onstop = () => {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/mpeg' });
+        const audioUrl = URL.createObjectURL(audioBlob);
+        const link = document.createElement('a');
+        link.href = audioUrl;
+        link.download = `${title}.mp3`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        closeExportModal();
+      };
+
+      sourceNode = audioCtx.createBufferSource();
+      sourceNode.buffer = audioBuffer;
+      sourceNode.connect(bassFilter);
+      
+      recorder.start();
+      sourceNode.start(0);
+      
+      sourceNode.onended = () => {
+        setTimeout(async () => {
+          if (recorder && recorder.state === 'recording') {
+            recorder.stop();
+          }
+        }, 500);
+      };
+    }
+
+    applySavedTheme();
+    updateAdminUI();
+    updateAuthUI();
+    saveStats();
+  </script>
 </body>
 </html>
+
+
+
+
+
 
 
